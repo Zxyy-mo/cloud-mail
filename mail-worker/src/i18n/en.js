@@ -7,6 +7,7 @@ const en = {
 	notExistDomain: 'Email domain does not exist',
 	isDelAccount: 'This Email has been deleted',
 	isRegAccount: 'This Email is already registered',
+	oauthBindExpired: 'Please sign in with LinuxDo again before binding',
 	accountLimit: 'Account limit reached',
 	delMyAccount: 'Cannot delete your own account',
 	noUserAccount: 'This email does not belong to the current user',

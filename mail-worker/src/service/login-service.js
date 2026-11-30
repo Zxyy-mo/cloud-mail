@@ -29,8 +29,8 @@ const loginService = {
 		let { regKey, register, registerVerify, regVerifyCount, minEmailPrefix, emailPrefixFilter } = await settingService.query(c)
 
 		if (oauth) {
+			//LinuxDo 绑定邮箱不需要人机验证，但是否允许注册仍以后台的注册开关为准
 			registerVerify = settingConst.registerVerify.CLOSE;
-			register = settingConst.register.OPEN;
 		}
 
 		if (register === settingConst.register.CLOSE) {

@@ -5,6 +5,10 @@ import { eq } from 'drizzle-orm';
 import userService from "./user-service";
 import loginService from "./login-service";
 import cryptoUtils from "../utils/crypto-utils";
+import reqUtils from "../utils/req-utils";
+import KvConst from "../const/kv-const";
+import constant from "../const/constant";
+import { t } from '../i18n/i18n.js';
 
 const oauthService = {
 
@@ -14,10 +18,21 @@ const oauthService = {
 
 		const oauthRow = await this.getById(c, oauthUserId);
 
+		if (!oauthRow) {
+			throw new BizError(t('oauthBindExpired'))
+		}
+
 		let userRow = await userService.selectByIdIncludeDel(c, oauthRow.userId);
 
 		if (userRow) {
 			throw new BizError('用户已绑定有邮箱')
+		}
+
+		//绑定必须由刚完成 LinuxDo 登录的那个浏览器发起（同 IP、同 User-Agent），否则一条等待绑定的记录会被别人抢绑
+		const pending = await c.env.kv.get(KvConst.OAUTH_BIND + oauthUserId, { type: 'json' });
+
+		if (!pending || pending.ip !== reqUtils.getIp(c) || pending.ua !== (c.req.header('user-agent') || '')) {
+			throw new BizError(t('oauthBindExpired'))
 		}
 
 		await loginService.register(c, { email, password: cryptoUtils.genRandomPwd(), code }, true);
@@ -26,6 +41,8 @@ const oauthService = {
 
 		orm(c).update(oauth).set({ userId: userRow.userId }).where(eq(oauth.oauthUserId, oauthUserId)).run();
 		const jwtToken = await loginService.login(c, { email, password: null }, true);
+
+		await c.env.kv.delete(KvConst.OAUTH_BIND + oauthUserId);
 
 		return { userInfo: oauthRow, token: jwtToken}
 	},
@@ -78,6 +95,8 @@ const oauthService = {
 		const userRow = await userService.selectByIdIncludeDel(c, oauthRow.userId);
 
 		if (!userRow) {
+			//记住发起登录的浏览器，绑定邮箱时校验
+			await c.env.kv.put(KvConst.OAUTH_BIND + oauthRow.oauthUserId, JSON.stringify({ ip: reqUtils.getIp(c), ua: c.req.header('user-agent') || '' }), { expirationTtl: constant.OAUTH_BIND_EXPIRE });
 			return { userInfo: oauthRow, token: null }
 		}
 
