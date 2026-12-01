@@ -326,7 +326,9 @@ const accountShow = computed(() => {
 function htmlToText(email) {
   if (email.content) {
 
-    const tempDiv = document.createElement('div');
+    // 在一个独立的空文档里解析：图片不会去加载，脚本和事件也都不会触发。
+    // 列表摘要只需要文字，而正文是别人发来的。
+    const tempDiv = document.implementation.createHTMLDocument('').createElement('div');
 
     tempDiv.innerHTML = email.content.replace(
         /<(img|iframe|object|embed|video|audio|source|link)[^>]*>/gi, ''

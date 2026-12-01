@@ -34,6 +34,7 @@ import {sleep} from "@/utils/time-utils.js";
 import router from "@/router/index.js";
 import {Icon} from "@iconify/vue";
 import {AccountAllReceiveEnum} from "@/enums/account-enum.js";
+import {escapeHtml} from "@/utils/email-html.js";
 
 defineOptions({
   name: 'email'
@@ -106,7 +107,8 @@ async function latest() {
                 if (innerWidth > 1367) {
                   ElNotification({
                     type: 'primary',
-                    message: `<div style="cursor: pointer;"><div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis; font-weight: bold;font-size: 16px;margin-bottom: 5px;">${email.name}</div><div style="color: teal;">${email.subject}</div></div>`,
+                    // 发件人名字和主题都是对方写的，这段文字会按 HTML 显示，先转义
+                    message: `<div style="cursor: pointer;"><div style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis; font-weight: bold;font-size: 16px;margin-bottom: 5px;">${escapeHtml(email.name)}</div><div style="color: teal;">${escapeHtml(email.subject)}</div></div>`,
                     position: 'bottom-right',
                     dangerouslyUseHTMLString: true,
                     onClick: () => {

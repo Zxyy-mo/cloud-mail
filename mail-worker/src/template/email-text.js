@@ -1,4 +1,11 @@
 export default function emailTextTemplate(text) {
+
+	// 纯文本邮件的正文也是别人写的：按文字显示，不能当成 HTML
+	text = String(text ?? '')
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+
 	return `<!DOCTYPE html>
 <html lang='en' >
 <head>

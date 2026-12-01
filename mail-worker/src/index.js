@@ -16,7 +16,11 @@ export default {
 			return app.fetch(req, env, ctx);
 		}
 
-		 if (['/static/','/attachments/'].some(p => url.pathname.startsWith(p))) {
+		 if (url.pathname.startsWith('/attachments/')) {
+			 return await kvObjService.toObjResp( { env }, url.pathname.substring(1), { attachment: true });
+		 }
+
+		 if (url.pathname.startsWith('/static/')) {
 			 return await kvObjService.toObjResp( { env }, url.pathname.substring(1));
 		 }
 

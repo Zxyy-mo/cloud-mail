@@ -16,7 +16,7 @@ import domainUtils from "../utils/domain-uitls";
 
 const telegramService = {
 
-	async getEmailContent(c, params) {
+	async getEmailContent(c, params, nonce) {
 
 		const { token } = params
 
@@ -32,7 +32,7 @@ const telegramService = {
 
 			if (emailRow.content) {
 				const { r2Domain } = await settingService.query(c);
-				return emailHtmlTemplate(emailRow.content || '', r2Domain)
+				return emailHtmlTemplate(emailRow.content || '', r2Domain, nonce)
 			} else {
 				return emailTextTemplate(emailRow.text || '')
 			}

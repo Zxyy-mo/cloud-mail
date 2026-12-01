@@ -1,7 +1,9 @@
 import http from '@/axios/index.js';
+import { sanitizeMailData } from '@/utils/email-html.js';
 
 export function emailList(accountId, allReceive, emailId, timeSort, size, type) {
     return http.get('/email/list', {params: {accountId, allReceive, emailId, timeSort, size, type}})
+        .then(sanitizeMailData)
 }
 
 export function emailDelete(emailIds) {
@@ -10,6 +12,7 @@ export function emailDelete(emailIds) {
 
 export function emailLatest(emailId, accountId, allReceive) {
     return http.get('/email/latest', {params: {emailId, accountId, allReceive}, noMsg: true })
+        .then(sanitizeMailData)
 }
 
 export function emailRead(emailIds) {
